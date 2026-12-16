@@ -4,12 +4,10 @@ let s,prev=Date.now(),visible=!document.hidden;
 try{s=JSON.parse(localStorage.getItem(K))}catch{}
 function save(){try{localStorage.setItem(K,JSON.stringify(s))}catch{$('save-status').textContent='Браузер не зберігає прогрес. Не закривайте сторінку.'}}
 function valid(k){return B[Math.floor(k/5)].qs[k%5].t==='num'?num.test(s.a[k]):!!s.a[k]}
-function time(ms){return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')}
 function tick(){
  if(!s||s.end)return;
  let n=Date.now();if(visible)s.active+=Math.max(0,n-prev);prev=n;
- let label='Час '+time(n-s.start)+' · Приховувань '+s.exits;
- $('work-clock').textContent=label;if($('meter'))$('meter').textContent=label+' · '+s.a.filter((_,k)=>valid(k)).length+'/55'
+ if($('meter'))$('meter').textContent='Відповіді: '+s.a.filter((_,k)=>valid(k)).length+'/55'
 }
 document.addEventListener('visibilitychange',()=>{tick();if(s&&!s.end&&visible&&document.hidden)s.exits++;visible=!document.hidden;if(s&&!s.end){tick();save()}});
 window.addEventListener('pagehide',()=>{if(s&&!s.end){tick();save()}});
@@ -52,7 +50,7 @@ function finish(){
  window.PR_REPORT={ready:()=>true,identityReady:()=>true,snapshot:()=>s};
  document.dispatchEvent(new CustomEvent('pr:summary',{detail:{autoSend:true}}));summary.scrollIntoView()
 }
-function progressEnd(){$('progress').value=55;$('progress-label').textContent='55 із 55';$('progress-percent').textContent='100 %';$('work-clock').textContent='Час '+time(s.end-s.start)+' · Приховувань '+s.exits}
+function progressEnd(){$('progress').value=55;$('progress-label').textContent='55 із 55';$('progress-percent').textContent='100 %'}
 document.addEventListener('pr:saved',()=>{s={done:true,start:s.start,end:s.end,exits:s.exits};save();$('save-status').textContent='Здано'})
 function init(){
  $('intro').hidden=true;
